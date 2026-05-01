@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Guide | DICK Network</title>
+    <link rel="icon" type="image/x-icon" href="/assets/img/sanguai.jpg">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=P2fU0fTYcaVVCAqRVjcAWJNmahge2tNaLxgYS2d18Ci59EaaK3WMv6Vkdc_vFGUEgw-6jJfrTTuiqw14VyYUZUvqE0P3QtW-reh3tvxODJwcoRgT7vJuvtFkEg4nZQ9hc5px-GxKZwHEjiWF-dDfyYteeoIILVZP9LkUEOzvVtAtOjCyT0rCtTCiKAK0ZwOrSXkIiLaKMBsinEhrBgFPF9S0BCDVprB9cb3809WV5zNEtwfyhNO11QnvWfWplEW72vJ9snGOJC6EP8s3odj-jiD2qMAHgfpVZ0TXG6i5oetYNSTeMXztlCIbYowSyopD" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
+    
+    <style>
+        /* 專為開發者文檔微調的樣式 */
+        .dev-hero { margin-bottom: 40px; }
+        .code-preview-box {
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            background: var(--hover-bg);
+        }
+        .markdown-body pre {
+            margin-top: 0;
+            border-radius: 0 0 8px 8px;
+        }
+        .code-header {
+            background: var(--text-main);
+            color: var(--bg-color);
+            padding: 6px 16px;
+            font-size: 0.8rem;
+            font-family: monospace;
+            border-radius: 8px 8px 0 0;
+            display: inline-block;
+            margin-top: 2em;
+            letter-spacing: 1px;
+        }
+        /* 修復代碼塊與 Header 之間的間距 */
+        .code-header + pre { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <!-- 必須保留的 Boot Sequence 結構，確保 app.js 正常運行 -->
+    <div id="onboarding" class="onboarding-overlay glass-nav">
+        <div id="ob-disclaimer" class="ob-section">
+            <h2 class="art-font ob-title" style="font-size: 2rem;">Legal Notice</h2>
+            <p class="ob-subtitle">Connection Policy</p>
+            <div class="ob-disclaimer-box glass-card">
+                Please note that the content of this website is subject to the laws and regulations of Mainland China.<br>
+                Consequently, certain content has been removed for users within the Mainland China region.<br>
+                <span class="spoiler">This can be resolved by using a network proxy or VPN.</span><br><br>
+                This website stores cookies locally on your device. The server does not retain any user information.
+            </div>
+            <button class="ob-btn" onclick="app.acceptDisclaimer()">Understood</button>
+        </div>
+
+        <div id="ob-setup" class="ob-section">
+            <h2 class="art-font ob-title">DICK. Network</h2>
+            <p class="ob-subtitle">Initialize your connection</p>
+            <div class="ob-form">
+                <div class="ob-input-wrapper">
+                    <label>Content Language</label>
+                    <select id="ob-lang">
+                        <option value="zh-TW">繁體中文 (Traditional)</option>
+                        <option value="zh-CN">简体中文 (Simplified)</option>
+                    </select>
+                </div>
+                <div class="ob-input-wrapper">
+                    <label>Identifier</label>
+                    <input type="text" id="ob-username" placeholder="Enter your alias..." autocomplete="off">
+                </div>
+                <button class="ob-btn" onclick="app.submitOnboarding()">Engage</button>
+            </div>
+        </div>
+
+        <div id="ob-welcome" class="ob-section">
+            <h2 class="art-font ob-title" id="ob-welcome-text">Welcome back</h2>
+        </div>
+
+        <div id="ob-loading" class="ob-section">
+            <div class="ob-spinner"></div>
+            <p class="ob-subtitle" id="ob-loading-text">Loading...</p>
+        </div>
+    </div>
+
+    <div id="loader" class="loader-overlay glass hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- 頂部導航欄 (移除了 SearchBox) -->
+    <nav class="navbar glass-nav">
+        <div class="nav-container">
+            <div class="logo art-font" onclick="location.href='/'">DICK.</div>
+            <div class="nav-controls">
+                <div class="more-menu-container" id="moreMenuContainer">
+                    <button class="more-btn" onclick="app.toggleMoreMenu(event)">
+                        More <span class="arrow">↓</span>
+                    </button>
+                    <div class="dropdown-menu glass-card">
+                        <ul>
+                            <li style="--i:1"><a href="/">Return Home</a></li>
+                            <li style="--i:2"><a href="/planing.html">Planing</a></li>
+                            <li style="--i:3"><a href="/about.html">About us</a></li>
+                            <li style="--i:4"><a href="/friends.html">Friend link</a></li>
+                            <li style="--i:5"><a href="/help.html">Help</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <button id="themeToggle" class="icon-btn" onclick="app.toggleTheme()">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 頁面主體 -->
+    <main class="main-container">
+        <!-- 開發者視圖 -->
+        <div id="docView" class="view-section hidden fade-enter">
+            <header class="hero text-center dev-hero">
+                <h1 class="art-font hero-title">DICK. Developer Guide</h1>
+                <p class="hero-subtitle" id="dev-greeting">致開發者：<span id="dev-name" style="font-weight: bold; color: var(--text-main);"></span>，歡迎成爲創作者。</p>
+            </header>
+
+            <div class="grid-layout">
+                <!-- 左側內容區 -->
+                <article class="post-content-column glass-card" id="doc-content">
+                    <div class="markdown-body">
+                        
+                        <h2 id="ch1">1. 架構概述與環境配置</h2>
+                        <p>本站點的內容渲染基於 <code>Node.js</code> 與 <code>marked.js</code> 核心。所有的文章均由標準的 <code>.md</code> (Markdown) 文件編譯而來。我們對渲染引擎進行了深度定制，使其能夠解析專屬的 HTML 組件，從而實現玻璃擬物化 (Glassmorphism) 網頁美學與高階交互功能。</p>
+                        
+                        <div class="tip-box">
+                            <strong>推薦編輯器：</strong> 我們強烈建議使用 <strong>VS Code</strong> (配合 Markdown All in One 插件) 或 <strong>Typora</strong> 進行寫作，以確保源代碼的純淨度。儲存時請務必確保編碼格式為 <code>UTF-8</code>。
+                        </div>
+
+                        <h2 id="ch2">2. 文檔元數據 (Frontmatter) 規範</h2>
+                        <p>為了讓伺服器能正確抓取你的文章資訊，你的 <code>.md</code> 文件的最開頭必須嚴格遵循以下格式：</p>
+
+                        <div class="code-header">MARKDOWN</div>
+                        <pre><code class="language-markdown"># 這裡輸入你的文章大標題
+Author: 你的名字或組織名
+#Coding #Design #可添加多個標籤
+
+---
+（這裡開始寫正文，注意上方必須空一行）</code></pre>
+                        <p>伺服器使用正則表達式解析這前三行內容，並自動將時間戳定義為檔案的創建時間。文章的摘要會自動提取正文的前 150 個純文本字符。</p>
+
+                        <h2 id="ch3">3. 標準 Markdown 語法映射</h2>
+                        <p>我們的渲染器完美支持原生 Markdown，並且針對本站字體進行了字重與行高的優化。</p>
+
+                        <h3>字體排印 (Typography)</h3>
+                        <ul>
+                            <li><strong>加粗</strong>：使用 <code>**文本**</code>，會被渲染為 700 字重的 Inter 字體。</li>
+                            <li><em>斜體</em>：使用 <code>*文本*</code>，適合用來表示引用或強調。</li>
+                            <li><strong><em>加粗斜體</em></strong>：使用 <code>***文本***</code>。</li>
+                            <li><span class="del-italic">過期資訊</span>：使用專屬 CSS 類 <code>&lt;span class="del-italic"&gt;文本&lt;/span&gt;</code>。</li>
+                        </ul>
+
+                        <h3>超鏈接浮窗機制</h3>
+                        <p>本站針對超鏈接進行了重新設計。當鏈接被放置在 <code>&gt; 引用</code> 或 <code>&lt;details&gt;</code> 折疊欄中時，長鏈接會被自動隱藏，並在鼠標懸停時以「玻璃浮窗」的形式展現，以防止佈局被長網址撐破。</p>
+                        <div class="code-preview-box">
+                            <blockquote>
+                                點擊訪問：<a href="https://github.com/orly-sankuai">https://github.com/orly-sankuai</a>
+                            </blockquote>
+                        </div>
+
+                        <h2 id="ch4">4. DICK 專屬高級擴展組件</h2>
+                        <p>這是本指南的核心。你可以直接在 Markdown 文件中嵌入以下 HTML 代碼來觸發網站內置的特殊動效。</p>
+
+                        <h3>A. 吐槽與防劇透遮罩 (Spoiler)</h3>
+                        <p>使用這個標籤包裹文字，文字會被背景色覆蓋，鼠標懸停時才會顯現。非常適合用來寫隱藏訊息或吐槽。</p>
+                        <div class="code-header">HTML</div>
+                        <pre><code class="language-html">&lt;span class="spoiler"&gt;這是一段被隱藏的文本&lt;/span&gt;</code></pre>
+                        <div class="code-preview-box">
+                            測試效果：<span class="spoiler">這是一段被隱藏的文本</span>
+                        </div>
+
+                        <h3>B. 彩色流轉文字 (Rainbow)</h3>
+                        <p>賦予文字充滿科技感的漸變流動色彩。</p>
+                        <div class="code-header">HTML</div>
+                        <pre><code class="language-html">&lt;span class="rainbow-text"&gt;Cyberpunk 2077&lt;/span&gt;</code></pre>
+                        <div class="code-preview-box">
+                            測試效果：<span class="rainbow-text">Cyberpunk 2077</span>
+                        </div>
+
+                        <h3>C. 喵喵喵交互特效 (Meow Effect)</h3>
+                        <p>一個隱藏的趣味交互，當用戶鼠標劃過該文字時，文字會變成「喵！」，放大並旋轉飛出屏幕。</p>
+                        <div class="code-header">HTML</div>
+                        <pre><code class="language-html">&lt;span class="meow-target"&gt;把鼠標移到我身上&lt;/span&gt;</code></pre>
+                        <div class="code-preview-box">
+                            測試效果：<span class="meow-target">把鼠標移到我身上</span>
+                        </div>
+
+                        <h3>D. 優雅的折疊內容 (Collapsible)</h3>
+                        <p>原生的 <code>details</code> 標籤已被我們深度定制，帶有平滑的下拉動畫與毛玻璃質感。</p>
+                        <div class="code-header">HTML</div>
+                        <pre><code class="language-html">&lt;details&gt;
+    &lt;summary&gt;點擊展開查看隱藏的配置代碼&lt;/summary&gt;
+    &lt;blockquote&gt;
+        這是一段被折疊的引用內容。
+    &lt;/blockquote&gt;
+&lt;/details&gt;</code></pre>
+                        <div class="code-preview-box">
+                            <details>
+                                <summary>點擊展開查看隱藏的配置代碼</summary>
+                                <blockquote>
+                                    這是一段被折疊的引用內容。
+                                </blockquote>
+                            </details>
+                        </div>
+
+                        <h2 id="ch5">5. 地理圍欄與合規化 (Geofence)</h2>
+                        <p>若你的文章包含可能違反中國大陸法規的內容，請務必使用地理圍欄標籤。伺服器與客戶端腳本會雙重檢測 IP，對於來自 <code>CN</code> 的請求，該標籤下方的所有內容將被高斯模糊處理，並覆蓋上官方的告別信。</p>
+                        <div class="code-header">HTML</div>
+                        <pre><code class="language-html">&lt;!-- 將此標籤放置在需要隔離的內容的正上方 --&gt;
+&lt;div id="restricted-boundary"&gt;&lt;/div&gt;
+
+後面的文字、圖片都會被模糊處理...</code></pre>
+
+                        <h2 id="ch6">6. 投稿與編譯發布</h2>
+                        <p>完成你的 <code>.md</code> 文件後，你可以通過以下兩種方式進行部署：</p>
+                        <ol>
+                            <li><strong>直接部署：</strong> 如果你有伺服器權限，請將文件直接放入根目錄下的 <code>/posts</code> 文件夾中。無需重啟服務，前端重新加載時 Node.js 腳本會自動掃描並建立索引。（僅限授權用戶）</li>
+                            <li><strong>投稿郵箱：</strong> 將文件作為附件發送至：<a href="mailto:orly.sankuai@gmail.com">orly.sankuai@gmail.com</a>，管理員審核後會將其合入主分支。</li>
+                        </ol>
+
+                    </div>
+                </article>
+
+                <!-- 右側側邊欄 (PC端) -->
+                <aside class="sidebar-column post-sidebar">
+                    <div class="widget glass-card" id="tocWidget">
+                        <h3 class="widget-title">章節導航</h3>
+                        <nav id="tocList" class="toc-list"></nav>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- 移動端 Sort 懸浮面板 -->
+        <div class="mobile-sort-container">
+            <div id="mobileDrawer" class="mobile-drawer glass-card">
+                <div id="mobileDrawerContent"></div>
+            </div>
+            <button id="mobileSortBtn" class="mobile-sort-btn" onclick="app.toggleMobileSidebar(event)">Sort</button>
+        </div>
+    </main>
+
+    <footer class="text-center" style="padding: 40px; color: var(--text-light); font-size: 0.8rem;">
+        &copy; 2026 DICK Network / SanGuai Inc. All Rights Reserved.
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+    <script src="/js/app.js"></script>
+
+    <!-- 核心劫持腳本：完美融入 app.js 邏輯 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 備份原有的 fetchPosts
+            const originalFetch = app.fetchPosts;
+
+            // 劫持 fetchPosts: 這是 Boot Sequence 結束後執行的第一個函數
+            app.fetchPosts = async function() {
+                
+                // 1. 設置使用者名稱
+                const username = localStorage.getItem('dick_username') || '未命名實體';
+                const nameSpan = document.getElementById('dev-name');
+                if (nameSpan) nameSpan.innerText = username;
+
+                // 2. DOM 文本靜態翻譯 (遞歸遍歷所有文字節點)
+                if (app.converter) {
+                    const docContent = document.getElementById('doc-content');
+                    const devGreeting = document.getElementById('dev-greeting');
+                    
+                    const walkDOM = (node) => {
+                        if (node.nodeType === 3) { // 文字節點
+                            if (node.nodeValue.trim() !== '') {
+                                node.nodeValue = app.t(node.nodeValue);
+                            }
+                        } else if (node.nodeType === 1) { // 元素節點
+                            const tag = node.nodeName.toUpperCase();
+                            // 避開代碼塊和腳本，防止翻譯破壞 HTML 結構與源代碼
+                            if (tag !== 'SCRIPT' && tag !== 'STYLE' && tag !== 'CODE' && tag !== 'PRE') {
+                                for (let i = 0; i < node.childNodes.length; i++) {
+                                    walkDOM(node.childNodes[i]);
+                                }
+                            }
+                        }
+                    };
+                    
+                    walkDOM(docContent);
+                    if (devGreeting) walkDOM(devGreeting);
+                }
+
+                // 3. 生成目錄導航 (TOC)
+                app.generateTableOfContents(document.getElementById('doc-content'));
+
+                // 4. 執行代碼塊高亮
+                if (window.Prism) Prism.highlightAll();
+
+                // 5. 隱藏載入動畫，顯示文檔視圖
+                app.hideLoader();
+                const docView = document.getElementById('docView');
+                docView.classList.remove('hidden');
+                setTimeout(() => docView.classList.add('fade-enter-active'), 100);
+                
+                // 注意：我們不需要呼叫 originalFetch.call(app)，
+                // 因為我們不需要在開發者文檔頁面請求 /api/posts 列表，從而節省網絡資源並避免報錯。
+            };
+        });
+    </script>
+</body>
+</html>
